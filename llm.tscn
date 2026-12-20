@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://334cy0n10qo8"]
+
+[ext_resource type="Script" uid="uid://6ahlper4eo11" path="res://llm.gd" id="1_4rvki"]
+
+[node name="LLM" type="Node" unique_id=248230029]
+script = ExtResource("1_4rvki")
+
+[node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=1930288487]

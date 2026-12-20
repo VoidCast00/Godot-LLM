@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://dckh2a7f767jk"]
+
+[node name="AnimatedButton" type="Button" unique_id=1128186095]
+offset_right = 8.0
+offset_bottom = 8.0
