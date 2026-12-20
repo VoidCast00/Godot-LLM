@@ -17,7 +17,7 @@ func _on_send_button_pressed() -> void:
 	print("sending: ", text)
 	llm.send_message("Alex", "ai", "Hello how are you ?")
 
-func _createResponse(err:bool, message:String) -> void:
+func _createResponse(message:String, err:bool) -> void:
 	if err == true:
 		print("Canceled")
 		return
