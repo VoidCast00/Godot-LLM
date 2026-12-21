@@ -3,6 +3,7 @@ extends Node
 
 @onready var llm_manger: LlmManager = $llm_manger
 
+signal response(message:String)
 
 
 func _ready() -> void:
@@ -19,8 +20,12 @@ func sendMessage(message:String) -> void:
 
 func _procces_response(message:String, error:String) -> void:
 	print(message, error)
-	if not error:
-		LlmSetting.context.append({"role": "system", "content": message})
+	if	error:
+		push_error(error)
+		return
+	response.emit(message)
+	LlmSetting.context.append({"role": "system", "content": message})
+		
 
 
 func _build_prompt(system:String) -> String:

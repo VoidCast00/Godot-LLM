@@ -1,13 +1,17 @@
 [gd_scene format=3 uid="uid://dks4nxs4xfnk1"]
 
 [ext_resource type="PackedScene" uid="uid://334cy0n10qo8" path="res://llm.tscn" id="1_80nbo"]
-[ext_resource type="Script" uid="uid://bxu36feedhutt" path="res://animated_button.gd" id="2_e2o6t"]
 [ext_resource type="Script" uid="uid://dl4mkpif6dmsr" path="res://chat.gd" id="2_feb5d"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7jktm"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_feb5d"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ryrav"]
-bg_color = Color(0.21129918, 0.4049938, 0.49879265, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fc0e3"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 
 [node name="Game" type="Node2D" unique_id=421070816]
 
@@ -15,7 +19,7 @@ bg_color = Color(0.21129918, 0.4049938, 0.49879265, 1)
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=803404042]
 
-[node name="Chat" type="Control" parent="UI" unique_id=220980532 node_paths=PackedStringArray("llm", "chat")]
+[node name="Chat" type="Control" parent="UI" unique_id=220980532 node_paths=PackedStringArray("llm", "chat_input", "messagesContainer", "scroll_container")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -24,38 +28,120 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2_feb5d")
 llm = NodePath("../../LLM")
-chat = NodePath("VSeparator/HSplitContainer/Chat")
+chat_input = NodePath("HBoxContainer/ChatPage/HBoxContainer/ChatBox/VBoxContainer/Input/TextInput/HBoxContainer/Input/ChatInput")
+messagesContainer = NodePath("HBoxContainer/ChatPage/HBoxContainer/ChatBox/VBoxContainer/Chat/Margin/ScrollContainer/Messages")
+scroll_container = NodePath("HBoxContainer/ChatPage/HBoxContainer/ChatBox/VBoxContainer/Chat/Margin/ScrollContainer")
 metadata/_edit_use_anchors_ = true
 
-[node name="VSeparator" type="VSeparator" parent="UI/Chat" unique_id=1925099741]
-custom_minimum_size = Vector2(0, 100)
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -3.0
-grow_horizontal = 2
-grow_vertical = 0
-
-[node name="HSplitContainer" type="HSplitContainer" parent="UI/Chat/VSeparator" unique_id=1230512565]
+[node name="HBoxContainer" type="HBoxContainer" parent="UI/Chat" unique_id=131470443]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/split_bar_background = SubResource("StyleBoxFlat_7jktm")
+theme_override_constants/separation = 0
 
-[node name="Chat" type="TextEdit" parent="UI/Chat/VSeparator/HSplitContainer" unique_id=1738447478]
+[node name="LeftSideIDK" type="ColorRect" parent="UI/Chat/HBoxContainer" unique_id=43106577]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+color = Color(0.15127608, 0.15127608, 0.15127608, 1)
+
+[node name="ChatPage" type="Control" parent="UI/Chat/HBoxContainer" unique_id=1142966638]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/normal = SubResource("StyleBoxFlat_ryrav")
 
-[node name="SendButton" type="Button" parent="UI/Chat/VSeparator/HSplitContainer" unique_id=1704619274]
+[node name="HBoxContainer" type="HBoxContainer" parent="UI/Chat/HBoxContainer/ChatPage" unique_id=1186496410]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="ChatBox" type="ColorRect" parent="UI/Chat/HBoxContainer/ChatPage/HBoxContainer" unique_id=820386488]
 layout_mode = 2
-text = "Send"
-script = ExtResource("2_e2o6t")
-metadata/_custom_type_script = "uid://bxu36feedhutt"
+size_flags_horizontal = 3
+color = Color(0.07640689, 0.2625051, 0.2625039, 1)
 
-[connection signal="pressed" from="UI/Chat/VSeparator/HSplitContainer/SendButton" to="UI/Chat" method="_on_send_button_pressed"]
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/Chat/HBoxContainer/ChatPage/HBoxContainer/ChatBox" unique_id=1386369903]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="InfoTop" type="ColorRect" parent="UI/Chat/HBoxContainer/ChatPage/HBoxContainer/ChatBox/VBoxContainer" unique_id=520278409]
+custom_minimum_size = Vector2(0, 42.155)
+layout_mode = 2
+color = Color(0.18631032, 0.462784, 0.55392957, 1)
+
+[node name="Chat" type="ColorRect" parent="UI/Chat/HBoxContainer/ChatPage/HBoxContainer/ChatBox/VBoxContainer" unique_id=1296379248]
+layout_mode = 2
+size_flags_vertical = 3
+color = Color(0.07450981, 0.2627451, 0.2627451, 1)
+
+[node name="Margin" type="MarginContainer" parent="UI/Chat/HBoxContainer/ChatPage/HBoxContainer/ChatBox/VBoxContainer/Chat" unique_id=1173277361]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="ScrollContainer" type="ScrollContainer" parent="UI/Chat/HBoxContainer/ChatPage/HBoxContainer/ChatBox/VBoxContainer/Chat/Margin" unique_id=10060620]
+layout_mode = 2
+
+[node name="Messages" type="VBoxContainer" parent="UI/Chat/HBoxContainer/ChatPage/HBoxContainer/ChatBox/VBoxContainer/Chat/Margin/ScrollContainer" unique_id=369296740]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Input" type="ColorRect" parent="UI/Chat/HBoxContainer/ChatPage/HBoxContainer/ChatBox/VBoxContainer" unique_id=1355120455]
+custom_minimum_size = Vector2(0, 97.875)
+layout_mode = 2
+color = Color(0.051970966, 0.05197096, 0.05197095, 0.3882353)
+
+[node name="TextInput" type="MarginContainer" parent="UI/Chat/HBoxContainer/ChatPage/HBoxContainer/ChatBox/VBoxContainer/Input" unique_id=66509583]
+custom_minimum_size = Vector2(0, 75.15)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UI/Chat/HBoxContainer/ChatPage/HBoxContainer/ChatBox/VBoxContainer/Input/TextInput" unique_id=545162885]
+layout_mode = 2
+
+[node name="Input" type="ColorRect" parent="UI/Chat/HBoxContainer/ChatPage/HBoxContainer/ChatBox/VBoxContainer/Input/TextInput/HBoxContainer" unique_id=2110396656]
+layout_mode = 2
+size_flags_horizontal = 3
+color = Color(0.41220337, 0.5244955, 0.29741955, 1)
+
+[node name="ChatInput" type="LineEdit" parent="UI/Chat/HBoxContainer/ChatPage/HBoxContainer/ChatBox/VBoxContainer/Input/TextInput/HBoxContainer/Input" unique_id=1453593998]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_feb5d")
+theme_override_styles/focus = SubResource("StyleBoxFlat_fc0e3")
+
+[node name="Info" type="ColorRect" parent="UI/Chat/HBoxContainer/ChatPage/HBoxContainer" unique_id=1982778071]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+color = Color(0.22670749, 0.22670749, 0.22670746, 1)

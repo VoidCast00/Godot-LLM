@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://bov5dtvq5gtp7"]
+
+[ext_resource type="Script" uid="uid://du64c7mjg3oya" path="res://message.gd" id="1_d26o2"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7jktm"]
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.24840015, 0.24840021, 0.24840006, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+corner_detail = 10
+
+[node name="Message" type="PanelContainer" unique_id=1127515938]
+offset_right = 92.0
+offset_bottom = 33.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_7jktm")
+script = ExtResource("1_d26o2")
+
+[node name="Label" type="Label" parent="." unique_id=158252849]
+custom_maximum_size = Vector2(800, -1)
+layout_mode = 2
+autowrap_mode = 3
