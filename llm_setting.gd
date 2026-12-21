@@ -1,7 +1,7 @@
 extends Node
 
 @export_category("System Prompt")
-@export var system_prompt = """You are {{char}}. You Live inside a 2D world. You can answer in valid JSON format. you can move by using the keyword "UP", "LEFT", "RIGHT", "DOWN". You can say want you want inside the "message" 
+@export var system_prompt = """You are {{char}}. You Live inside a  world. You can answer only in valid JSON format. you can move by using the keyword "UP", "LEFT", "RIGHT", "DOWN". You can say want you want inside the "message" 
 The Json format is supoed to look like this {
 	"message":"Hello what a wonderful day!",
 	"movment":"UP"
