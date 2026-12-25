@@ -2,9 +2,21 @@
 
 [ext_resource type="Script" uid="uid://5ndkwcmny8wd" path="res://character.gd" id="1_pjt0s"]
 [ext_resource type="Texture2D" uid="uid://cp0bedo8ihib6" path="res://icon.svg" id="2_wa5vi"]
+[ext_resource type="PackedScene" uid="uid://c3vfyhf05lv8t" path="res://speech_bubble.tscn" id="9_bubble"]
 
-[node name="Character" type="Node2D" unique_id=1712758650]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wa5vi"]
+size = Vector2(62, 62)
+
+[node name="Character" type="StaticBody2D" unique_id=456030819]
+collision_layer = 2
 script = ExtResource("1_pjt0s")
 
 [node name="Icon" type="Sprite2D" parent="." unique_id=751806418]
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_wa5vi")
+
+[node name="SpeechBubble" parent="." unique_id=144719370 instance=ExtResource("9_bubble")]
+position = Vector2(0, -38)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=965895867]
+shape = SubResource("RectangleShape2D_wa5vi")
