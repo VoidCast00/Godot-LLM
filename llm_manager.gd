@@ -24,7 +24,7 @@ func processRequest(payload:Dictionary):
 
 
 
-func _on_request_completed(result: int, response_code: int, headers: PackedStringArray, body: PackedByteArray):
+func _on_request_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray):
 	
 	if result != HTTPRequest.RESULT_SUCCESS:
 		_emit_response("", "could not reach the server: " + str(result))

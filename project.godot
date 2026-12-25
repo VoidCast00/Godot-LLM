@@ -47,9 +47,9 @@ chatOpen={
 "meta_pressed": false,
 "pressed": false,
 "keycode": 0,
-"physical_keycode": 84,
+"physical_keycode": 4194306,
 "key_label": 0,
-"unicode": 116,
+"unicode": 0,
 "location": 0,
 "echo": false,
 "script": null
