@@ -1,0 +1,87 @@
+[gd_scene format=3 uid="uid://dmdyn8v10a5au"]
+
+[ext_resource type="Script" uid="uid://jgy07h5fxten" path="res://player.gd" id="1_onrkg"]
+[ext_resource type="Texture2D" uid="uid://cp0bedo8ihib6" path="res://icon.svg" id="2_i3pqv"]
+[ext_resource type="PackedScene" path="res://speech_bubble.tscn" id="9_bubble"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bgrjj"]
+radius = 31.06445
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_onrkg"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_i3pqv"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_i3pqv"]
+radius = 312.17462
+
+[node name="Player" type="CharacterBody2D" unique_id=132811610]
+script = ExtResource("1_onrkg")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=569701854]
+shape = SubResource("CircleShape2D_bgrjj")
+
+[node name="Icon" type="Sprite2D" parent="." unique_id=1641745798]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_i3pqv")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1195849216]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=623108534]
+
+[node name="Chat" type="ColorRect" parent="CanvasLayer" unique_id=876822788]
+visible = false
+custom_minimum_size = Vector2(0, 10)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 574.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.051970966, 0.05197096, 0.05197095, 0.3882353)
+
+[node name="TextInput" type="MarginContainer" parent="CanvasLayer/Chat" unique_id=1977043344]
+custom_minimum_size = Vector2(0, 75.15)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/Chat/TextInput" unique_id=724718990]
+layout_mode = 2
+
+[node name="Input" type="ColorRect" parent="CanvasLayer/Chat/TextInput/HBoxContainer" unique_id=431500625]
+layout_mode = 2
+size_flags_horizontal = 3
+color = Color(0.41220337, 0.5244955, 0.29741955, 1)
+
+[node name="ChatInput" type="LineEdit" parent="CanvasLayer/Chat/TextInput/HBoxContainer/Input" unique_id=1112185536]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_onrkg")
+theme_override_styles/focus = SubResource("StyleBoxFlat_i3pqv")
+
+[node name="SpeechBubble" parent="." unique_id=91133012 instance=ExtResource("9_bubble")]
+position = Vector2(0, -38)
+
+[node name="AreaMessage" type="Area2D" parent="." unique_id=1413872010]
+collision_mask = 2
+
+[node name="AreaMessage" type="CollisionShape2D" parent="AreaMessage" unique_id=1576915939]
+shape = SubResource("CircleShape2D_i3pqv")
