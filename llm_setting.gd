@@ -1,16 +1,34 @@
 extends Node
 
 @export_category("System Prompt")
-@export_multiline var system_prompt = """You are {{char}}, a character living in a 2D game world. You talk with the player, {{user}}.
+# Rules shared by EVERY character. Each character's own profile is appended after this
+# (see build_system_prompt). Keep this part identical for everyone: KoboldCpp reuses the
+# cached prompt prefix, so switching between characters only re-processes the short profile.
+var shared_rules = """You are a character living in a 2D top-down game world, together with other characters and a player.
 
-You MUST reply with exactly one JSON object and nothing else - no markdown, no code fences, no text before or after it.
+Each user message is one event from the world, written as JSON:
+- "heard_speech": someone near you said something.
+  "speaker" is who spoke, "message" is what they said,
+  "addressed_to_you" is true if they were talking to you,
+  "speaker_direction" is where they are from you ("UP", "DOWN", "LEFT" or "RIGHT").
+If "addressed_to_you" is false, you only overheard it: usually stay silent ("message": "") or react very briefly.
+To walk toward someone, move in their "speaker_direction". To walk away, move the opposite way.
 
-The object has exactly two keys:
-- "message": string. What {{char}} says out loud, in character. 1-3 short sentences.
-- "movement": one of "UP", "DOWN", "LEFT", "RIGHT", "NONE". Use "NONE" when {{char}} does not move.
+Reply with exactly one JSON object and nothing else - no markdown, no code fences, no text before or after it:
+- "message": what you say out loud, in character, 1-3 short sentences. Use "" to stay silent.
+- "movement": one of "UP", "DOWN", "LEFT", "RIGHT", "NONE". Use "NONE" when you do not move.
 
 Example:
-{"message": "Hi {{user}}! I'll come closer.", "movement": "LEFT"}"""
+{"message": "Oh, hi! I'll come over.", "movement": "LEFT"}
+
+Always stay in character as described below.
+
+WHO YOU ARE:
+"""
+
+
+func build_system_prompt(profile: String) -> String:
+	return shared_rules + profile
 
 @export_category("Names")
 @export var user:String = "David"
@@ -51,15 +69,15 @@ Example:
 	"\nAssistant:"
 ]
 
-var context:Array[Dictionary] = [
-			
-		]
+# Fallback context, used when LLM.ask() is called without one (e.g. the admin chat).
+# Characters keep their own context, so they each have their own memory.
+var context:Array[Dictionary] = []
 
-func get_payload() -> Dictionary:
+func get_payload(messages: Array[Dictionary]) -> Dictionary:
 	var current_seed = seed if seed != -1 else randi()
 	return {
 		"model": model_name,
-		"messages": context,
+		"messages": messages,
 		"temperature": temperature,
 		"top_p": top_p,
 		"top_k": top_k,

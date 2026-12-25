@@ -2,7 +2,6 @@ class_name LLM
 extends Node
 
 @onready var llm_manger: LlmManager = $llm_manger
-@onready var chat: Control = $"../UI/Chat"
 
 
 var queue:Array[LLMrequest] = []
@@ -10,16 +9,17 @@ var busy:= false
 
 
 func _ready() -> void:
-	LlmSetting.context.append({"role": "system", "content": LlmSetting.system_prompt})
+	# default context for callers without their own (admin chat)
+	LlmSetting.context.append({"role": "system", "content": LlmSetting.build_system_prompt("Your name: " + LlmSetting.character)})
 
 
-func processRequest(request :Dictionary) -> Dictionary:
+func processRequest(request :Dictionary, context: Array[Dictionary]) -> Dictionary:
 	
-	LlmSetting.context.append({
+	context.append({
 		"role": "user",
 		"content": JSON.stringify(request)
 	})
-	var payload = LlmSetting.get_payload()
+	var payload = LlmSetting.get_payload(context)
 	llm_manger.processRequest(payload)
 	
 	var result: Array = await llm_manger.response
@@ -29,11 +29,11 @@ func processRequest(request :Dictionary) -> Dictionary:
 	
 	print(message, error)
 	if	error:
-		LlmSetting.context.pop_back() # remove the failed user message
+		context.pop_back() # remove the failed user message
 		push_error(error)
 		return {"ERROR" : error}
 		
-	LlmSetting.context.append({"role": "assistant", "content": message})
+	context.append({"role": "assistant", "content": message})
 
 	var data := _extract_json(message)
 
@@ -71,14 +71,17 @@ func _process(_delta: float) -> void:
 	busy = true
 	while not queue.is_empty():
 		var req:LLMrequest = queue.pop_front()
-		var answer:Dictionary = await processRequest(req.message)
+		var answer:Dictionary = await processRequest(req.message, req.context)
 		req.completed.emit(answer)
 	busy = false
 
 
-func ask(message:Dictionary) -> Dictionary:
+# context: the conversation to continue (each Character passes its own).
+# Leave it out to use the shared fallback LlmSetting.context.
+func ask(message:Dictionary, context: Array[Dictionary] = []) -> Dictionary:
 	var req = LLMrequest.new()
 	req.message = message
+	req.context = context if not context.is_empty() else LlmSetting.context
 	queue.append(req)
 	#proccesQue call defered
 	return await req.completed

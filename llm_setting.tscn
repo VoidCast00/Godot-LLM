@@ -4,4 +4,3 @@
 
 [node name="llm_setting" type="Node" unique_id=625347912]
 script = ExtResource("1_36sdb")
-character = "Sex toy"
