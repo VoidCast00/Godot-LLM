@@ -5,6 +5,7 @@ signal response(message:String, error:String)
 
 
 func _ready():
+	
 	request_completed.connect(_on_request_completed)
 	
 
@@ -13,7 +14,9 @@ func processRequest(payload:Dictionary):
 	
 	var headers = ["Content-Type: application/json"]
 	
-	var json_string = JSON.stringify(payload)
+	var edited_payload = replace_placeholders(payload);
+	
+	var json_string = JSON.stringify(edited_payload)
 	
 	var error = request(url, headers, HTTPClient.METHOD_POST, json_string)
 	
@@ -54,6 +57,25 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
 
 	_emit_response(content)
 
+func replace_placeholders(value: Variant) -> Variant: # recursive
+	match typeof(value):
+		TYPE_STRING:
+			return value.format({
+				"char": LlmSetting.character,
+				"user": LlmSetting.user,
+			}, "{{_}}")
+		TYPE_DICTIONARY:
+			var dict: Dictionary = value.duplicate()
+			for key in value:
+				dict[key] = replace_placeholders(value[key])
+			return dict
+		TYPE_ARRAY:
+			var array: Array = value.duplicate()
+			for i in array.size():
+				array[i] = replace_placeholders(array[i])
+			return array
+		_:
+			return value
 
 
 func _emit_response(message: String, error:String = "") -> void:

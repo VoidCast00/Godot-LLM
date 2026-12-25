@@ -4,60 +4,101 @@ extends Node
 @onready var llm_manger: LlmManager = $llm_manger
 @onready var chat: Control = $"../UI/Chat"
 
-signal response(message:String)
-signal movement_requested(direction: String)
+
+var queue:Array[LLMrequest] = []
+var busy:= false
 
 
 func _ready() -> void:
-	llm_manger.response.connect(_procces_response)
-	LlmSetting.context.append({"role": "system", "content": _build_prompt(LlmSetting.system_prompt)})
+	LlmSetting.context.append({"role": "system", "content": LlmSetting.system_prompt})
 
-func sendMessage(message:String) -> void:
+
+func processRequest(request :Dictionary) -> Dictionary:
 	
-	LlmSetting.context.append({"role": "user", "content": message})
+	LlmSetting.context.append({
+		"role": "user",
+		"content": JSON.stringify(request)
+	})
 	var payload = LlmSetting.get_payload()
 	llm_manger.processRequest(payload)
-
-
-
-func _procces_response(message:String, error:String) -> void:
+	
+	var result: Array = await llm_manger.response
+	var message: String = result[0]
+	var error: String = result[1]
+	
+	
 	print(message, error)
 	if	error:
+		LlmSetting.context.pop_back() # remove the failed user message
 		push_error(error)
-		return
-	response.emit(message)
-	LlmSetting.context.append({"role": "system", "content": message})
-	
+		return {"ERROR" : error}
+		
+	LlmSetting.context.append({"role": "assistant", "content": message})
+
 	var data := _extract_json(message)
 
 	if data.is_empty():
 		push_warning("Model did not return valid JSON. Raw: " + message)
-		response.emit(message)  
-		return
+		return {"ERROR" : message}
+	
+	return data
 
+	
+
+
+
+	
 	# message================================================
-	var msg := str(data.get("message", "")).strip_edges()
-	if msg != "":
-		response.emit(msg)
+	#var msg := str(data.get("message", "")).strip_edges()
+	#if msg != "":
+	#	response.emit(msg)
 
 	#  movement ================================================
-	var move := str(data.get("movment", data.get("movement", ""))).strip_edges().to_upper()
-	if move != "":
-		movement_requested.emit(move)
-		print("MOVMENT: ",move)
-	elif move != "":
-		push_warning("Unknown movement value: " + move)
-		
-
-
-func _build_prompt(system:String) -> String:
-	var out :String = system
-	out = out.replace("{{char}}", LlmSetting.character)
-	out = out.replace("{{user}}", LlmSetting.user)
+	#var move := str(data.get("movment", data.get("movement", ""))).strip_edges().to_upper()
+	#if move != "":
+	#	movement_requested.emit(move)
+	#	print("MOVMENT: ",move)
+	#elif move != "":
+	#	push_warning("Unknown movement value: " + move)
 	
-	return out
 
 
+
+
+func _process(_delta: float) -> void:
+	if busy:
+		return
+	busy = true
+	while not queue.is_empty():
+		var req:LLMrequest = queue.pop_front()
+		var answer:Dictionary = await processRequest(req.message)
+		req.completed.emit(answer)
+	busy = false
+
+
+func ask(message:Dictionary) -> Dictionary:
+	var req = LLMrequest.new()
+	req.message = message
+	queue.append(req)
+	#proccesQue call defered
+	return await req.completed
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
 func _extract_json(text: String) -> Dictionary:
 	#copied form the internet
 	var cleaned := text.strip_edges()

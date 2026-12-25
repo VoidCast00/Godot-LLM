@@ -1,11 +1,16 @@
 extends Node
 
 @export_category("System Prompt")
-@export var system_prompt = """You are {{char}}. You Live inside a  world. You can answer only in valid JSON format. you can move by using the keyword "UP", "LEFT", "RIGHT", "DOWN". You can say want you want inside the "message" 
-The Json format is supoed to look like this {
-	"message":"Hello what a wonderful day!",
-	"movment":"UP"
-} """
+@export_multiline var system_prompt = """You are {{char}}, a character living in a 2D game world. You talk with the player, {{user}}.
+
+You MUST reply with exactly one JSON object and nothing else - no markdown, no code fences, no text before or after it.
+
+The object has exactly two keys:
+- "message": string. What {{char}} says out loud, in character. 1-3 short sentences.
+- "movement": one of "UP", "DOWN", "LEFT", "RIGHT", "NONE". Use "NONE" when {{char}} does not move.
+
+Example:
+{"message": "Hi {{user}}! I'll come closer.", "movement": "LEFT"}"""
 
 @export_category("Names")
 @export var user:String = "David"
@@ -14,7 +19,10 @@ The Json format is supoed to look like this {
 @export_group("Core Settings")
 @export var model_name: String = "koboldcpp"
 @export var max_tokens: int = 150
-@export var seed: int = -1 
+@export var seed: int = -1
+# Hard cap on "message" length in characters, so the JSON never gets cut off by max_tokens.
+# ~300 chars ≈ 75 tokens. If you raise this, raise max_tokens too.
+@export var max_message_length: int = 300
 
 @export_group("Sampling & Creativity")
 # Higher = more creative/unpredictable. Lower = more focused/repetitive. (0.0 to 2.0)
@@ -62,5 +70,27 @@ func get_payload() -> Dictionary:
 		"max_tokens": max_tokens,
 		"seed": current_seed,
 		"stop": stop_sequences,
-		"stream": stream_response
+		"stream": stream_response,
+		"response_format": get_response_format(),
+	}
+
+
+# KoboldCpp turns this schema into a grammar, so the model can only output
+# {"message": "...", "movement": "UP|DOWN|LEFT|RIGHT|NONE"}
+func get_response_format() -> Dictionary:
+	return {
+		"type": "json_schema",
+		"json_schema": {
+			"name": "reply",
+			"strict": true,
+			"schema": {
+				"type": "object",
+				"properties": {
+					"message": {"type": "string", "maxLength": max_message_length},
+					"movement": {"type": "string", "enum": ["UP", "DOWN", "LEFT", "RIGHT", "NONE"]},
+				},
+				"required": ["message", "movement"],
+				"additionalProperties": false,
+			},
+		},
 	}

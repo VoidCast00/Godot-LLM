@@ -8,7 +8,6 @@ var messageNode = preload("res://message.tscn")
 
 func _ready() -> void:
 	scroll_container.get_v_scroll_bar().changed.connect(_on_scroll_range_changed)
-	llm.response.connect(_onResponse)
 	chat_input.text_submitted.connect(_onSend)
 
 func _process(delta: float) -> void:
@@ -16,6 +15,7 @@ func _process(delta: float) -> void:
 		visible = !visible
 
 func _onSend(text:String) -> void:
+	
 	chat_input.clear()
 	add_message(text, true)
 	llm.sendMessage(text)
