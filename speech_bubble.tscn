@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://c3vfyhf05lv8t"]
+
+[ext_resource type="Script" uid="uid://vuscokskaxdw" path="res://speech_bubble.gd" id="1_bubble"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bubble"]
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+bg_color = Color(1, 1, 1, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.15, 0.15, 0.15, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="SpeechBubble" type="Node2D" unique_id=1100619543]
+z_index = 10
+script = ExtResource("1_bubble")
+duration = 8.0
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=111549726]
+offset_left = -40.0
+offset_top = -30.0
+offset_right = 40.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bubble")
+
+[node name="Label" type="Label" parent="Panel" unique_id=2029807601]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 14
+text = "dasdasd"
+autowrap_mode = 3
+
+[node name="Timer" type="Timer" parent="." unique_id=71681529]
+one_shot = true
