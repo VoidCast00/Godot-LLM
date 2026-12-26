@@ -52,18 +52,15 @@ func sendGlobalMessage(text:String) -> void:
 	if listeners.is_empty():
 		return
 
-	# Who is the player talking to? Anyone whose name is in the text, otherwise the nearest one.
 	var addressed: Array[Character] = []
 	for c in listeners:
 		if text.to_lower().contains(str(c.charName).to_lower()):
 			addressed.append(c)
-	if addressed.is_empty():
-		var nearest: Character = listeners[0]
-		for c in listeners:
-			if c.global_position.distance_to(global_position) < nearest.global_position.distance_to(global_position):
-				nearest = c
-		addressed.append(nearest)
 
+	#if empty evrybody 
+	if addressed.is_empty():
+		addressed.append_array(listeners)
+	
 	for c in listeners:
 		c.conversation(message, self, c in addressed)
 			

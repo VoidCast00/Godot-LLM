@@ -10,16 +10,17 @@ Each user message is one event from the world, written as JSON:
 - "heard_speech": someone near you said something.
   "speaker" is who spoke, "message" is what they said,
   "addressed_to_you" is true if they were talking to you,
-  "speaker_direction" is where they are from you ("UP", "DOWN", "LEFT" or "RIGHT").
+  "your_position" and "speaker_position" are positions in the world in pixels, as {"x": ..., "y": ...}.
+  x grows to the RIGHT and y grows DOWN: a bigger x is further RIGHT, a smaller y is further UP.
 If "addressed_to_you" is false, you only overheard it: usually stay silent ("message": "") or react very briefly.
-To walk toward someone, move in their "speaker_direction". To walk away, move the opposite way.
 
 Reply with exactly one JSON object and nothing else - no markdown, no code fences, no text before or after it:
 - "message": what you say out loud, in character, 1-3 short sentences. Use "" to stay silent.
-- "movement": one of "UP", "DOWN", "LEFT", "RIGHT", "NONE". Use "NONE" when you do not move.
+- "move_to": the world position you want to walk to, as {"x": ..., "y": ...}, or null to stay where you are.
+  To go to someone, use their position. To walk away, pick a position further away from them than you are now.
 
-Example:
-{"message": "Oh, hi! I'll come over.", "movement": "LEFT"}
+Example (you are at {"x": 200, "y": 50}, the speaker is at {"x": 40, "y": 60}):
+{"message": "Oh, hi! I'll come over.", "move_to": {"x": 40, "y": 60}}
 
 Always stay in character as described below.
 
@@ -93,8 +94,8 @@ func get_payload(messages: Array[Dictionary]) -> Dictionary:
 	}
 
 
-# KoboldCpp turns this schema into a grammar, so the model can only output
-# {"message": "...", "movement": "UP|DOWN|LEFT|RIGHT|NONE"}
+# KoboldCpp turns this schema into a grammar so the model can only output
+# {"message": "...", "move_to": {"x": int, "y": int} or null}
 func get_response_format() -> Dictionary:
 	return {
 		"type": "json_schema",
@@ -105,9 +106,17 @@ func get_response_format() -> Dictionary:
 				"type": "object",
 				"properties": {
 					"message": {"type": "string", "maxLength": max_message_length},
-					"movement": {"type": "string", "enum": ["UP", "DOWN", "LEFT", "RIGHT", "NONE"]},
+					"move_to": {"anyOf": [
+						{
+							"type": "object",
+							"properties": {"x": {"type": "integer"}, "y": {"type": "integer"}},
+							"required": ["x", "y"],
+							"additionalProperties": false,
+						},
+						{"type": "null"},
+					]},
 				},
-				"required": ["message", "movement"],
+				"required": ["message", "move_to"],
 				"additionalProperties": false,
 			},
 		},

@@ -7,7 +7,7 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wa5vi"]
 size = Vector2(62, 62)
 
-[node name="Character" type="StaticBody2D" unique_id=456030819]
+[node name="Character" type="CharacterBody2D" unique_id=962713231]
 collision_layer = 2
 script = ExtResource("1_pjt0s")
 
